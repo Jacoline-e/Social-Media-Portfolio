@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jacoline du Buisson | Social Media Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            overflow-x: hidden;
+            background: #000;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        #particleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            color: white;
+            position: relative;
+        }
+
+        .glitch-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            font-weight: 900;
+            position: relative;
+            animation: fadeInScale 1.5s ease;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+            letter-spacing: 3px;
+        }
+
+        .hero h1:hover {
+            animation: glitch 0.3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .hero .subtitle {
+            font-size: 1.8rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.3s both;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #f7b731);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite, fadeInUp 1s ease 0.3s both;
+            font-weight: 600;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .hero .age {
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            opacity: 0.8;
+            animation: fadeInUp 1s ease 0.5s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .floating-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .social-icon {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.3;
+            animation: floatRandom 15s infinite ease-in-out;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+
+        .social-icon:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; color: #ff6b6b; }
+        .social-icon:nth-child(2) { right: 15%; top: 30%; animation-delay: 2s; color: #4ecdc4; }
+        .social-icon:nth-child(3) { left: 20%; bottom: 30%; animation-delay: 4s; color: #45b7d1; }
+        .social-icon:nth-child(4) { right: 10%; bottom: 25%; animation-delay: 6s; color: #f7b731; }
+        .social-icon:nth-child(5) { left: 50%; top: 15%; animation-delay: 1s; color: #ff6b6b; }
+        .social-icon:nth-child(6) { right: 30%; top: 60%; animation-delay: 3s; color: #95e1d3; }
+
+        @keyframes floatRandom {
+            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(30px, -30px) rotate(90deg) scale(1.2); }
+            50% { transform: translate(-20px, 20px) rotate(180deg) scale(0.8); }
+            75% { transform: translate(40px, 10px) rotate(270deg) scale(1.1); }
+        }
+
+        .interactive-text {
+            margin-top: 40px;
+            font-size: 1.2rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 1s both;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .interactive-text:hover {
+            transform: scale(1.1);
+            text-shadow: 0 0 20px rgba(255,255,255,0.8);
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .morphing-blob {
+            position: absolute;
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            background: linear-gradient(45deg, rgba(255,107,107,0.3), rgba(78,205,196,0.3));
+            filter: blur(40px);
+            animation: morph 8s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        .blob1 {
+            width: 400px;
+            height: 400px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .blob2 {
+            width: 500px;
+            height: 500px;
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .blob3 {
+            width: 350px;
+            height: 350px;
+            top: 50%;
+            left: 50%;
+            animation-delay: 4s;
+        }
+
+        @keyframes morph {
+            0%, 100% {
+                border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+                transform: translate(30px, -30px) rotate(90deg);
+            }
+            50% {
+                border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+                transform: translate(-30px, 30px) rotate(180deg);
+            }
+            75% {
+                border-radius: 70% 30% 50% 50% / 30% 70% 50% 50%;
+                transform: translate(30px, 30px) rotate(270deg);
+            }
+        }
+
+        .section {
+            min-height: 100vh;
+            padding: 80px 20px;
+            background: white;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .skill-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transition: left 0.5s;
+        }
+
+        .skill-card:hover::before {
+            left: 100%;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .skill-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .skill-card:hover .skill-icon {
+            transform: scale(1.2) rotate(360deg);
+        }
+
+        .skill-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .skill-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .showcase-section {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .showcase-item {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .showcase-item:hover {
+            transform: translateY(-10px) rotate(2deg);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .showcase-img {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+        }
+
+        .showcase-content {
+            padding: 20px;
+        }
+
+        .showcase-content h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .showcase-content .metrics {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .metric {
+            background: #f5f7fa;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .contact-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .contact-section .section-title {
+            color: white;
+            -webkit-text-fill-color: white;
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .contact-btn {
+            padding: 15px 40px;
+            background: white;
+            color: #667eea;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .contact-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero .subtitle { font-size: 1.2rem; }
+            .section-title { font-size: 2rem; }
+            .social-icon { font-size: 2rem; }
+            .blob1, .blob2, .blob3 { width: 200px; height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <canvas id="particleCanvas"></canvas>
+        
+        <div class="morphing-blob blob1"></div>
+        <div class="morphing-blob blob2"></div>
+        <div class="morphing-blob blob3"></div>
+        
+        <div class="floating-icons">
+            <div class="social-icon">📱</div>
+            <div class="social-icon">💡</div>
+            <div class="social-icon">🎯</div>
+            <div class="social-icon">✨</div>
+            <div class="social-icon">🚀</div>
+            <div class="social-icon">💬</div>
+        </div>
+        
+        <div class="hero-content">
+            <div class="glitch-wrapper">
+                <h1 id="mainTitle">Jacoline du Buisson</h1>
+            </div>
+            <div class="subtitle">Social Media Manager & Digital Strategist</div>
+            <div class="age">26 Years Old | Turning Engagement Into Growth</div>
+            <div class="interactive-text" onclick="triggerExplosion()">✨ Click me for magic ✨</div>
+        </div>
+        
+        <div class="scroll-indicator" onclick="document.querySelector('.section').scrollIntoView({behavior: 'smooth'})">
+            <svg width="30" height="50" viewBox="0 0 30 50">
+                <rect x="5" y="5" width="20" height="40" rx="10" fill="none" stroke="white" stroke-width="2"/>
+                <circle cx="15" cy="15" r="3" fill="white">
+                    <animate attributeName="cy" from="15" to="30" dur="1.5s" repeatCount="indefinite"/>
+                </circle>
+            </svg>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="container">
+            <h2 class="section-title">Core Skills & Expertise</h2>
+            <div class="skills-grid">
+                <div class="skill-card" onclick="showSkillDetail('SEO')">
+                    <div class="skill-icon">🔍</div>
+                    <h3>SEO Optimization</h3>
+                    <p>Driving organic traffic through strategic keyword research, on-page optimization, and content strategy that ranks.</p>
+                </div>
+                <div class="skill-card" onclick="showSkillDetail('Analytics')">
+                    <div class="skill-icon">📊</div>
+                    <h3>Google Analytics</h3>
+                    <p>Data-driven decision making with deep insights into user behavior, conversion tracking, and performance metrics.</p>
+                </div>
+                <div class="skill-card" onclick="showSkillDetail('Meta')">
+                    <div class="skill-icon">📱</div>
+                    <h3>Meta Advertising</h3>
+                    <p>Expert in Facebook & Instagram ads, audience targeting, A/B testing, and ROI optimization for maximum impact.</p>
+                </div>
+                <div class="skill-card" onclick="showSkillDetail('Content')">
+                    <div class="skill-icon">✨</div>
+                    <h3>Content Creation</h3>
+                    <p>Crafting scroll-stopping content that resonates. From viral reels to engaging posts that build communities.</p>
+                </div>
+                <div class="skill-card" onclick="showSkillDetail('Strategy')">
+                    <div class="skill-icon">🎯</div>
+                    <h3>Social Strategy</h3>
+                    <p>Developing comprehensive social media strategies aligned with business goals and audience needs.</p>
+                </div>
+                <div class="skill-card" onclick="showSkillDetail('Community')">
+                    <div class="skill-icon">💬</div>
+                    <h3>Community Management</h3>
+                    <p>Building engaged communities through authentic interactions, timely responses, and relationship building.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section showcase-section">
+        <div class="container">
+            <h2 class="section-title">Portfolio Showcase</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="filterShowcase('all')">All Work</button>
+                <button class="tab-btn" onclick="filterShowcase('reels')">Reels</button>
+                <button class="tab-btn" onclick="filterShowcase('posts')">Posts</button>
+                <button class="tab-btn" onclick="filterShowcase('campaigns')">Campaigns</button>
+            </div>
+            <div class="showcase-grid" id="showcaseGrid">
+                <div class="showcase-item" data-category="reels" onclick="showProject('reel1')">
+                    <div class="showcase-img">🎬</div>
+                    <div class="showcase-content">
+                        <h3>Viral Brand Reel</h3>
+                        <p>Created trending reel that achieved 500K+ views and 15% engagement rate</p>
+                        <div class="metrics">
+                            <span class="metric">👁️ 500K Views</span>
+                            <span class="metric">❤️ 15% Engagement</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="showcase-item" data-category="posts" onclick="showProject('post1')">
+                    <div class="showcase-img">📸</div>
+                    <div class="showcase-content">
+                        <h3>Product Launch Campaign</h3>
+                        <p>Multi-platform content strategy driving 200% increase in conversions</p>
+                        <div class="metrics">
+                            <span class="metric">📈 200% Growth</span>
+                            <span class="metric">🎯 35K Reach</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="showcase-item" data-category="campaigns" onclick="showProject('campaign1')">
+                    <div class="showcase-img">🚀</div>
+                    <div class="showcase-content">
+                        <h3>Influencer Collaboration</h3>
+                        <p>Managed partnerships resulting in 1M+ impressions and brand awareness boost</p>
+                        <div class="metrics">
+                            <span class="metric">👥 1M+ Impressions</span>
+                            <span class="metric">⭐ 25% CTR</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="showcase-item" data-category="reels" onclick="showProject('reel2')">
+                    <div class="showcase-img">🎥</div>
+                    <div class="showcase-content">
+                        <h3>Educational Series</h3>
+                        <p>Behind-the-scenes reels building authentic brand connection</p>
+                        <div class="metrics">
+                            <span class="metric">💾 8K Saves</span>
+                            <span class="metric">🔄 2K Shares</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="showcase-item" data-category="posts" onclick="showProject('post2')">
+                    <div class="showcase-img">🎨</div>
+                    <div class="showcase-content">
+                        <h3>Carousel Design Series</h3>
+                        <p>High-converting carousel posts with strategic CTAs</p>
+                        <div class="metrics">
+                            <span class="metric">💰 $25K Revenue</span>
+                            <span class="metric">🔗 12% Link Clicks</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="showcase-item" data-category="campaigns" onclick="showProject('campaign2')">
+                    <div class="showcase-img">💡</div>
+                    <div class="showcase-content">
+                        <h3>UGC Campaign</h3>
+                        <p>User-generated content strategy boosting authenticity and trust</p>
+                        <div class="metrics">
+                            <span class="metric">📱 500+ Submissions</span>
+                            <span class="metric">❤️ 45K Engagement</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section contact-section">
+        <div class="container">
+            <h2 class="section-title">Let's Create Something Amazing</h2>
+            <p style="font-size: 1.2rem; max-width: 600px; margin: 0 auto;">Ready to elevate your social media presence? I'm passionate about turning creative ideas into measurable results.</p>
+            <div class="contact-links">
+                <a href="mailto:hello@jacolinedb.com" class="contact-btn">📧 Email Me</a>
+                <a href="#" class="contact-btn">💼 LinkedIn</a>
+                <a href="#" class="contact-btn">📱 Instagram</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Particle System
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 100;
+        const mouse = { x: null, y: null, radius: 150 };
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 - 1.5;
+                this.color = `hsl(${Math.random() * 60 + 180}, 70%, 60%)`;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+
+                // Mouse interaction
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < mouse.radius) {
+                    const force = (mouse.radius - distance) / mouse.radius;
+                    const dirX = dx / distance;
+                    const dirY = dy / distance;
+                    this.x -= dirX * force * 5;
+                    this.y -= dirY * force * 5;
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particles.length = 0;
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function connectParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${1 - distance / 100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            connectParticles();
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+
+        // Mouse move effect
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            init();
+        });
+
+        // Explosion effect
+        function triggerExplosion() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f7b731', '#95e1d3'];
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'fixed';
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.width = '10px';
+                particle.style.height = '10px';
+                particle.style.borderRadius = '50%';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '9999';
+                document.body.appendChild(particle);
+
+                const angle = (Math.PI * 2 * i) / 50;
+                const velocity = 5 + Math.random() * 5;
+                const vx = Math.cos(angle) * velocity;
+                const vy = Math.sin(angle) * velocity;
+
+                let x = 0, y = 0;
+                const animate = () => {
+                    x += vx;
+                    y += vy;
+                    particle.style.transform = `translate(${x}px, ${y}px)`;
+                    particle.style.opacity = Math.max(0, 1 - Math.abs(x) / 500);
+
+                    if (Math.abs(x) < 500) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        particle.remove();
+                    }
+                };
+                animate();
+            }
+        }
+
+        function showSkillDetail(skill) {
+            const details = {
+                'SEO': '<h2>SEO Optimization</h2><p>I specialize in comprehensive SEO strategies including:</p><ul style="text-align:left; margin:20px 0;"><li>Keyword research & competitor analysis</li><li>On-page optimization & meta descriptions</li><li>Content optimization for search intent</li><li>Link building & authority development</li><li>Technical SEO audits</li></ul>',
+                'Analytics': '<h2>Google Analytics</h2><p>Expertise in leveraging data for growth:</p><ul style="text-align:left; margin:20px 0;"><li>Custom dashboard creation</li><li>Conversion funnel analysis</li><li>Audience segmentation</li><li>ROI tracking & reporting</li><li>Goal setup & event tracking</li></ul>',
+                'Meta': '<h2>Meta Advertising</h2><p>Proven track record in paid social:</p><ul style="text-align:left; margin:20px 0;"><li>Campaign strategy & planning</li><li>Audience targeting & lookalikes</li><li>Creative A/B testing</li><li>Budget optimization</li><li>Retargeting campaigns</li></ul>',
+                'Content': '<h2>Content Creation</h2><p>Creating thumb-stopping content:</p><ul style="text-align:left; margin:20px 0;"><li>Reels & short-form video</li><li>Graphic design & visual storytelling</li><li>Copywriting that converts</li><li>Content calendar management</li><li>Brand voice development</li></ul>',
+                'Strategy': '<h2>Social Strategy</h2><p>Holistic approach to social success:</p><ul style="text-align:left; margin:20px 0;"><li>Platform-specific strategies</li><li>Competitor analysis</li><li>Content pillars & themes</li><li>Growth tactics & trends</li><li>Crisis management</li></ul>',
+                'Community': '<h2>Community Management</h2><p>Building loyal communities:</p><ul style="text-align:left; margin:20px 0;"><li>Engagement strategies</li><li>Response management</li><li>Brand advocacy programs</li><li>Sentiment monitoring</li><li>Relationship building</li></ul>'
+            };
+            document.getElementById('modalBody').innerHTML = details[skill];
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function showProject(project) {
+            const projects = {
+                'reel1': '<h2>Viral Brand Reel Campaign</h2><p>Developed a series of trending reels that leveraged popular audio and authentic storytelling. Result: 500K+ organic views, 15% engagement rate, and significant brand awareness boost.</p>',
+                'post1': '<h2>Product Launch Campaign</h2><p>Comprehensive multi-platform strategy combining teaser posts, educational content, and user testimonials. Drove 200% increase in conversions and 35K targeted reach.</p>',
+                'campaign1': '<h2>Influencer Collaboration Project</h2><p>Managed strategic partnerships with micro and macro influencers, creating authentic content that resonated with target audiences. Achieved 1M+ impressions and 25% CTR.</p>',
+                'reel2': '<h2>Educational Video Series</h2><p>Behind-the-scenes content showcasing brand values and processes. Built trust and authenticity with 8K saves and 2K shares, indicating high-value content.</p>',
+                'post2': '<h2>Conversion-Focused Carousels</h2><p>Designed strategic carousel posts with compelling CTAs that drove $25K in direct revenue. 12% link click rate exceeded industry benchmarks.</p>',
+                'campaign2': '<h2>User-Generated Content Campaign</h2><p>Launched hashtag campaign encouraging customers to share their experiences. Generated 500+ authentic submissions and 45K engagement, building social proof.</p>'
+            };
+            document.getElementById('modalBody').innerHTML = projects[project];
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function filterShowcase(category) {
+            const items = document.querySelectorAll('.showcase-item');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            items.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
